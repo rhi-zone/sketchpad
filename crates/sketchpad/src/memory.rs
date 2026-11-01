@@ -1,4 +1,4 @@
-//! Memory optimization utilities for burn-models
+//! Memory optimization utilities for sketchpad
 //!
 //! Provides strategies for running inference with limited VRAM:
 //! - VAE tiling for encoding/decoding very large images

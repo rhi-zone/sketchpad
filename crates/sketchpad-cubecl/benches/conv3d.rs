@@ -1,7 +1,7 @@
 //! Benchmark Conv3d: CubeCL kernel vs im2col reference
 //!
 //! Run with:
-//!   CUDA_PATH=/path/to/cuda cargo bench -p burn-models-cubecl --features cuda --bench conv3d
+//!   CUDA_PATH=/path/to/cuda cargo bench -p sketchpad-cubecl --features cuda --bench conv3d
 
 use criterion::{BenchmarkId, Criterion, black_box, criterion_group, criterion_main};
 
@@ -324,7 +324,7 @@ fn conv3d_benchmarks(c: &mut Criterion) {
 fn conv3d_benchmarks(_c: &mut Criterion) {
     eprintln!("Conv3d benchmarks require --features cuda");
     eprintln!(
-        "Run: CUDA_PATH=/path/to/cuda cargo bench -p burn-models-cubecl --features cuda --bench conv3d"
+        "Run: CUDA_PATH=/path/to/cuda cargo bench -p sketchpad-cubecl --features cuda --bench conv3d"
     );
 }
 

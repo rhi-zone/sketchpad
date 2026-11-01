@@ -497,7 +497,7 @@ pub async fn run_server<B: Backend + 'static>(
     host: &str,
     port: u16,
 ) -> Result<(), ServeError> {
-    let model_id = format!("burn-models-{}", llm.model_type().as_str());
+    let model_id = format!("sketchpad-{}", llm.model_type().as_str());
 
     let state = Arc::new(ServerState {
         llm: Mutex::new(llm),
@@ -544,7 +544,7 @@ async fn list_models<B: Backend>(State(state): State<Arc<ServerState<B>>>) -> Js
             id: state.model_id.clone(),
             object: "model".to_string(),
             created: now,
-            owned_by: "burn-models".to_string(),
+            owned_by: "sketchpad".to_string(),
         }],
     })
 }

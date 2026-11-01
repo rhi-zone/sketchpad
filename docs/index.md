@@ -1,8 +1,8 @@
-# burn-models
+# sketchpad
 
 **Deep learning model inference in pure Rust with Burn.**
 
-burn-models provides implementations of image generation, video generation, and language models using the [Burn](https://burn.dev) deep learning framework.
+sketchpad provides implementations of image generation, video generation, and language models using the [Burn](https://burn.dev) deep learning framework.
 
 ## Features
 
@@ -49,7 +49,7 @@ let generated = model.generate(prompt_ids, &runtime, 100, 0.8);
 
 | Crate | Description |
 |-------|-------------|
-| `burn-models` | Main pipeline and high-level API |
+| `sketchpad` | Main pipeline and high-level API |
 | `rhi-sketchpad-core` | Core building blocks (attention, RoPE, quantization) |
 | `rhi-sketchpad-unet` | UNet architecture for SD 1.x and SDXL |
 | `rhi-sketchpad-dit` | DiT models (Flux, SD3, video generation) |
@@ -65,5 +65,5 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-burn-models = "0.1"
+sketchpad = "0.1"
 ```

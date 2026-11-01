@@ -1,4 +1,4 @@
-//! LLM implementations for burn-models
+//! LLM implementations for sketchpad
 //!
 //! This crate provides implementations of popular Large Language Models
 //! using the Burn deep learning framework.

@@ -1,4 +1,4 @@
-//! Backend support for burn-models
+//! Backend support for sketchpad
 //!
 //! This module provides convenient access to different Burn backends.
 //! Enable the desired backend via feature flags:
@@ -12,7 +12,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! burn-models = { version = "0.1", features = ["wgpu"] }
+//! sketchpad = { version = "0.1", features = ["wgpu"] }
 //! ```
 //!
 //! ```ignore

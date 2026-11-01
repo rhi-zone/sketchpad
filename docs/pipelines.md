@@ -1,6 +1,6 @@
 # Pipelines
 
-burn-models provides several pipeline types for different generation tasks.
+sketchpad provides several pipeline types for different generation tasks.
 
 ## Pipeline Overview
 

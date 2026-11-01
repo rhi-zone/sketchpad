@@ -87,7 +87,7 @@ fn compute_karras_sigmas(n_steps: usize, sigma_min: f32, sigma_max: f32, rho: f3
 }
 
 /// Run this test to regenerate fixture values from Rust
-/// cargo test -p burn-models-samplers --test sampler_fixtures -- --nocapture generate_fixtures --ignored
+/// cargo test -p sketchpad-samplers --test sampler_fixtures -- --nocapture generate_fixtures --ignored
 #[test]
 #[ignore]
 fn generate_fixtures() {

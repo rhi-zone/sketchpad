@@ -2,11 +2,11 @@
 
 ## Installation
 
-Add burn-models to your `Cargo.toml`:
+Add sketchpad to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-burn-models = "0.1"
+sketchpad = "0.1"
 
 # Choose a backend
 burn-wgpu = "0.16"  # GPU via WebGPU (cross-platform)

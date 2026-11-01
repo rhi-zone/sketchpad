@@ -79,7 +79,7 @@
 - cubek-attention 0.1.0-pre.1 has alignment bug with BOTH f16 and bf16
 - Unit(Inferred) strategy: Assertion fails `unit_tile.layout.num_cols % line_size == 0`
 - Root cause: hardcoded tile_size=4 doesn't align with CUDA's line_size=8 for half-precision
-- **Workaround**: Using simple flash attention impl in `burn-models-cubecl/src/flash_attention.rs`
+- **Workaround**: Using simple flash attention impl in `sketchpad-cubecl/src/flash_attention.rs`
 - **Upstream fix**: https://github.com/tracel-ai/cubek/pull/55
 - Once merged and released, switch to cubek-attention for better performance
 
@@ -98,13 +98,13 @@
 **Cargo feature flags for precision presets**:
 ```bash
 # Default: all precisions
-cargo build -p burn-models-cli --features cuda
+cargo build -p sketchpad-cli --features cuda
 
 # bf16 only (minimal binary)
-cargo build -p burn-models-cli --no-default-features --features cuda,preset-fast
+cargo build -p sketchpad-cli --no-default-features --features cuda,preset-fast
 
 # f32 only (no JIT overhead)
-cargo build -p burn-models-cli --no-default-features --features cuda,preset-quality
+cargo build -p sketchpad-cli --no-default-features --features cuda,preset-quality
 ```
 
 ### Code Organization (High Priority)
@@ -156,13 +156,13 @@ cargo build -p burn-models-cli --no-default-features --features cuda,preset-qual
 - [x] Model offloading (sequential CPU/GPU)
 - [x] Batch processing
 
-### CubeCL Optimization (burn-models-cubecl crate)
+### CubeCL Optimization (sketchpad-cubecl crate)
 
 Custom GPU kernels for operations that benefit from fusion/specialization.
 Decision: Own crate rather than upstream (faster iteration, avoid "vibe code" concerns).
 
 #### Phase 1: Infrastructure
-- [x] Create burn-models-cubecl crate with cubecl dependency
+- [x] Create sketchpad-cubecl crate with cubecl dependency
 - [x] Set up feature flags (cpu default, wgpu, cuda)
 - [x] Add benchmark harness for comparing against tensor-ops implementations
 
@@ -170,12 +170,12 @@ Decision: Own crate rather than upstream (faster iteration, avoid "vibe code" co
 - [x] Port conv_transpose3d pattern to conv3d (simple direct kernel, ~200 lines)
 - [x] NTHWC layout handling (permute in, permute out)
 - [x] Test harness comparing CubeCL vs im2col output (correctness) ✓ PASSING
-  - CUDA: `cargo test -p burn-models-cubecl --features cuda --test correctness_cuda -- --ignored`
+  - CUDA: `cargo test -p sketchpad-cubecl --features cuda --test correctness_cuda -- --ignored`
 - [x] Benchmark against im2col implementation ✓ **630-40,900× speedup**
-  - Run: `cargo bench -p burn-models-cubecl --features cuda --bench conv3d`
+  - Run: `cargo bench -p sketchpad-cubecl --features cuda --bench conv3d`
   - Results: see `docs/cubecl-guide.md` for full benchmark table
-- [x] Provide CubeCL Conv3d layer (removed im2col from burn-models-core)
-  - `Conv3dLayer<R>` in burn-models-cubecl for all CubeBackends
+- [x] Provide CubeCL Conv3d layer (removed im2col from sketchpad-core)
+  - `Conv3dLayer<R>` in sketchpad-cubecl for all CubeBackends
   - Helper functions `to_cube_tensor`/`from_cube_tensor` for type conversion
   - Comprehensive test suite: 9 CPU tests, 8 CUDA tests, 6 WGPU tests (includes NTHWC layout tests)
 
@@ -206,12 +206,12 @@ See `docs/cubecl-conv3d.md` for detailed analysis.
 #### Phase 4: Additional Kernels (as needed)
 - [x] AvgPool3d kernel (5 CPU tests passing)
 - [x] MaxPool3d kernel (5 CPU tests passing)
-- [x] Expose burn-cubecl's flash attention (cubek-attention) via burn-models-cubecl
+- [x] Expose burn-cubecl's flash attention (cubek-attention) via sketchpad-cubecl
   - `flash_attention`, `flash_attention_masked` functions with `FlashAttentionOptions`
   - Supports both causal (LLMs) and non-causal (diffusion) via `FlashAttentionOptions::causal()`
   - Default is non-causal (suitable for diffusion models)
   - Calls cubek::attention directly (bypasses burn-cubecl's hardcoded causal=true)
-  - Removed unused tensor-ops fallback from burn-models-core (was dead code)
+  - Removed unused tensor-ops fallback from sketchpad-core (was dead code)
   - Note: CPU backend has line_size constraints that cause assertion failures (GPU backends work)
   - FlashAttention3: Hopper-only (H100/H800), lower priority
 - [x] Custom activation fusions (GroupNorm+SiLU)
@@ -225,13 +225,13 @@ See `docs/cubecl-conv3d.md` for detailed analysis.
 Integrate CubeCL kernels into existing model implementations.
 
 - [x] GroupNorm+SiLU → UNet ResNet blocks
-  - Added `burn-models-unet/src/cubecl.rs` with `ResBlockCubeCL<R: CubeRuntime>`
+  - Added `sketchpad-unet/src/cubecl.rs` with `ResBlockCubeCL<R: CubeRuntime>`
   - Uses fused `groupnorm_silu` kernel in forward pass
   - `convert_resblock()` converts existing `ResBlock` to CubeCL version
   - Feature-gated: `--features cubecl`
 
 - [x] FlashAttention → Transformer attention layers
-  - Added `CrossAttentionCubeCL<R: CubeRuntime>` to `burn-models-unet/src/cubecl.rs`
+  - Added `CrossAttentionCubeCL<R: CubeRuntime>` to `sketchpad-unet/src/cubecl.rs`
   - Uses O(n) memory flash attention instead of materializing full attention matrix
   - `convert_crossattention()` converts existing `CrossAttention` to CubeCL version
   - Non-causal by default (diffusion models)
@@ -242,20 +242,20 @@ Implement actual 3D VAE encoder/decoder using Conv3d kernels.
 Target: CogVideoX, Wan, Mochi video generation.
 
 - [x] 3D VAE Encoder
-  - `Vae3dEncoderCubeCL<R: CubeRuntime>` in `burn-models-core/src/vae3d.rs`
+  - `Vae3dEncoderCubeCL<R: CubeRuntime>` in `sketchpad-core/src/vae3d.rs`
   - Uses Conv3d + fused GroupNorm+SiLU kernels
   - ResBlock3dCubeCL, Downsample3dCubeCL building blocks
   - Feature-gated: `--features cubecl`
 
 - [x] 3D VAE Decoder
-  - `Vae3dDecoderCubeCL<R: CubeRuntime>` in `burn-models-core/src/vae3d.rs`
+  - `Vae3dDecoderCubeCL<R: CubeRuntime>` in `sketchpad-core/src/vae3d.rs`
   - Uses Conv3d + fused GroupNorm+SiLU kernels
   - Upsample3dCubeCL for temporal/spatial upsampling
 
 - [x] Weight loading infrastructure for CogVideoX/Mochi safetensors
   - `Vae3dKeyMapping` enum for model-specific key naming conventions
   - `expected_vae3d_weights()` for validation
-  - Works with existing `SafeTensorFile` from burn-models-convert
+  - Works with existing `SafeTensorFile` from sketchpad-convert
 
 See `docs/cubecl-guide.md` for implementation details.
 
@@ -267,7 +267,7 @@ See `docs/cubecl-guide.md` for implementation details.
   - VAE encoder/decoder tiny model integration tests
 - [x] Benchmark CubeCL integrations
   - `benches/unet_blocks.rs`: ResBlock vs ResBlockCubeCL, CrossAttention vs CrossAttentionCubeCL
-  - Run: `cargo bench -p burn-models-cubecl --features cuda --bench unet_blocks`
+  - Run: `cargo bench -p sketchpad-cubecl --features cuda --bench unet_blocks`
 - [ ] ~~MLX backend (Apple Silicon)~~ - **BLOCKED**: burn-mlx 0.1.2 requires burn ^0.16, we're on 0.20
 - [x] Wire up CLI `generate` command - now validates paths and shows helpful messages
 - [x] WeightLoader for SD models - enables actual image generation
@@ -378,7 +378,7 @@ is acceptable for CPU-offloaded inference where memory is the constraint anyway.
 - [x] **GPU kernels for Q2_K, Q3_K**: CubeCL kernels in `sketchpad-cubecl::quantized_matmul`.
 - [ ] **GPU kernels for IQ types**: large work, low priority (IQ types are niche).
 
-### Shared Building Blocks (burn-models-core)
+### Shared Building Blocks (sketchpad-core)
 
 #### Layers
 - [x] Transformer block (shared by DiT, LLM, encoders)
@@ -739,7 +739,7 @@ Flash attention solves this by:
 2. f32 accumulation - even with f16 inputs, uses f32 for intermediate sums
 3. Online softmax - computes softmax incrementally without storing full scores
 
-**Implementation exists** in `burn-models-unet/src/cubecl.rs`:
+**Implementation exists** in `sketchpad-unet/src/cubecl.rs`:
 - `CrossAttentionCubeCL<R: CubeRuntime>` - uses `flash_attention()` from cubek
 - Uses `AccumulatorPrecision::Strict(f32)` internally
 - `convert_crossattention()` converts standard CrossAttention
@@ -761,7 +761,7 @@ Flash attention solves this by:
 
 #### Key Files Modified
 
-**burn-models-cubecl crate:**
+**sketchpad-cubecl crate:**
 - `src/attention.rs` - Flash attention wrapper calling cubek::attention directly
   - `flash_attention(q, k, v, options)` - main function
   - `flash_attention_masked(q, k, v, mask, options)` - with explicit mask
@@ -782,7 +782,7 @@ Flash attention solves this by:
 - `tests/correctness_cuda.rs` - compiles, GPU tests require hardware
 
 **Removed:**
-- `burn-models-core/src/flash_attention.rs` - was dead code (exported but never used)
+- `sketchpad-core/src/flash_attention.rs` - was dead code (exported but never used)
 
 #### Technical Notes
 
@@ -802,11 +802,11 @@ Flash attention solves this by:
 
 ```sh
 # CPU tests (all kernels)
-cargo test -p burn-models-cubecl --features cpu --test correctness_cpu
+cargo test -p sketchpad-cubecl --features cpu --test correctness_cpu
 
 # WGPU tests (requires GPU)
-cargo test -p burn-models-cubecl --features wgpu --test correctness -- --ignored
+cargo test -p sketchpad-cubecl --features wgpu --test correctness -- --ignored
 
 # CUDA tests (requires CUDA GPU)
-cargo test -p burn-models-cubecl --features cuda --test correctness_cuda -- --ignored
+cargo test -p sketchpad-cubecl --features cuda --test correctness_cuda -- --ignored
 ```

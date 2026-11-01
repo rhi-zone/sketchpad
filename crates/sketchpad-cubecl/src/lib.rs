@@ -1,4 +1,4 @@
-//! CubeCL GPU kernels for burn-models
+//! CubeCL GPU kernels for sketchpad
 //!
 //! Custom GPU kernels for operations that benefit from fusion/specialization.
 //! These kernels complement Burn's built-in operations with optimized implementations.

@@ -8,7 +8,7 @@
 # scripts/setup-worktree-target.sh (or .ps1 on Windows) once per worktree to
 # inject an absolute target-dir locally instead — see that script for
 # details. Do not add a static target-dir line back here.
-# Cargo configuration for burn-models
+# Cargo configuration for sketchpad
 #
 # The target/ directory can grow very large (50GB+) due to:
 # - Multiple backend features (cuda, wgpu, cpu) each with their own deps

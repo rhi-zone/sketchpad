@@ -102,7 +102,7 @@ This helps but doesn't fully fix the issue. Some Inf still leak through conv ope
 
 **Implemented**: Added `--vae-clamp` flag that enables aggressive per-layer clamping in VAE decoder:
 ```bash
-burn-models generate --prompt "..." --vae-clamp true
+sketchpad generate --prompt "..." --vae-clamp true
 ```
 
 This clamps activations after each major operation (conv_in, mid_blocks, up_blocks, etc.) to prevent f16 overflow from propagating. Helps prevent NaN/Inf explosion.
@@ -119,7 +119,7 @@ Also added `--debug=vae` flag to enable VAE debug output for diagnosing f16 issu
 **Files Modified**:
 - `crates/rhi-sketchpad-core/src/groupnorm.rs` - f32 computation + clamping
 - `crates/rhi-sketchpad-vae/src/decoder.rs` - added `clamp_overflow` mode with per-layer clamping
-- `crates/burn-models-cli/src/main.rs` - added `--vae-clamp` and `--debug=vae` flags
+- `crates/sketchpad-cli/src/main.rs` - added `--vae-clamp` and `--debug=vae` flags
 
 ---
 
@@ -199,7 +199,7 @@ knkLuminai_v10.safetensors: layer 11 Q nan=0/589824                # Valid ✓
 
 **Fixes**:
 
-1. **Use penultimate layer** (`crates/sketchpad/src/pipeline/sdxl.rs`, `crates/burn-models-cli/src/main.rs`):
+1. **Use penultimate layer** (`crates/sketchpad/src/pipeline/sdxl.rs`, `crates/sketchpad-cli/src/main.rs`):
 ```rust
 // Before (wrong - uses all 12 layers including potentially corrupted layer 11)
 let clip_hidden = self.clip_encoder.forward(token_tensor.clone());
@@ -222,7 +222,7 @@ pub fn decode(&self, latent: Tensor<B, 4>) -> Tensor<B, 4> {
 }
 ```
 
-2. **Pooled embedding** (`crates/burn-models-cli/src/main.rs`):
+2. **Pooled embedding** (`crates/sketchpad-cli/src/main.rs`):
 ```rust
 // Before (wrong - no text_projection)
 let pooled_cond = open_clip_cond.slice([0..1, 76..77, 0..1280]).reshape([1, 1280]);
@@ -245,7 +245,7 @@ let attn = attn / attn_sum;
 
 **Files Modified**:
 - `crates/sketchpad/src/pipeline/sdxl.rs` - VAE decode fix
-- `crates/burn-models-cli/src/main.rs` - Pooled embedding fix
+- `crates/sketchpad-cli/src/main.rs` - Pooled embedding fix
 - `crates/rhi-sketchpad-clip/src/attention.rs` - Numerical stability
 
 **Prevention**:
@@ -583,16 +583,16 @@ let attn = attn.clone() / attn.clone().sum_dim(3);
 
 **Files Modified**:
 - `crates/rhi-sketchpad-unet/src/cubecl.rs` - UNet and block types with flash attention
-- `crates/burn-models-cli/src/main.rs` - Flash attention generation path
-- `crates/burn-models-cli/Cargo.toml` - Added cubecl feature
+- `crates/sketchpad-cli/src/main.rs` - Flash attention generation path
+- `crates/sketchpad-cli/Cargo.toml` - Added cubecl feature
 
 **Usage**:
 ```bash
 # Flash attention enabled by default for f16
-cargo run -p burn-models-cli --features cuda -- generate --prompt "..." --weights /path
+cargo run -p sketchpad-cli --features cuda -- generate --prompt "..." --weights /path
 
 # Disable if needed (will likely produce NaN with f16)
-cargo run -p burn-models-cli --features cuda -- generate --flash-attention=false ...
+cargo run -p sketchpad-cli --features cuda -- generate --flash-attention=false ...
 ```
 
 **Prevention**:
@@ -628,10 +628,10 @@ Flash attention with f32 accumulation only fixes overflow in the attention softm
 **Workaround**: Use f32 precision:
 ```bash
 # f32 + flash attention (recommended)
-cargo run -p burn-models-cli --features cuda -- generate --model sd1x --precision f32 --flash-attention true ...
+cargo run -p sketchpad-cli --features cuda -- generate --model sd1x --precision f32 --flash-attention true ...
 
 # f32 without flash attention
-cargo run -p burn-models-cli --features cuda -- generate --model sd1x --precision f32 --flash-attention false ...
+cargo run -p sketchpad-cli --features cuda -- generate --model sd1x --precision f32 --flash-attention false ...
 ```
 
 **Files**:
@@ -652,7 +652,7 @@ cargo run -p burn-models-cli --features cuda -- generate --model sd1x --precisio
 
 3. **PyTorch autocast**: Automatically keeps LayerNorm, GroupNorm, Softmax in f32.
 
-**Implementation Options for burn-models**:
+**Implementation Options for sketchpad**:
 
 | Approach | Effort | Status |
 |----------|--------|--------|
@@ -729,7 +729,7 @@ Checks are placed at:
 
 Usage:
 ```bash
-cargo run -p burn-models-cli --features cuda -- generate --debug nan --weights /path/to/model ...
+cargo run -p sketchpad-cli --features cuda -- generate --debug nan --weights /path/to/model ...
 ```
 
 Debug modes can be combined: `--debug timing,nan,shapes` or use `--debug all`.

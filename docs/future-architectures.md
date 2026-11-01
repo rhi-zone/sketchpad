@@ -1,6 +1,6 @@
 # Future Architectures
 
-This document tracks image generation architectures that could be implemented in burn-models.
+This document tracks image generation architectures that could be implemented in sketchpad.
 
 ## UNet-based
 

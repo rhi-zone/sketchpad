@@ -3,7 +3,7 @@ name = "sketchpad-cubecl"
 version = "0.1.0"
 edition.workspace = true
 license.workspace = true
-description = "CubeCL GPU kernels for burn-models"
+description = "CubeCL GPU kernels for sketchpad"
 
 [features]
 default = []

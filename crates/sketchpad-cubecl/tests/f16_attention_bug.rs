@@ -1,7 +1,7 @@
 //! Minimal reproduction of cubek-attention half-precision alignment bug
 //!
 //! Run with:
-//!   cargo test -p burn-models-cubecl --features cuda --test f16_attention_bug --release -- --nocapture --ignored
+//!   cargo test -p sketchpad-cubecl --features cuda --test f16_attention_bug --release -- --nocapture --ignored
 //!
 //! Results (cubek-attention 0.1.0-pre.1):
 //! - f32:  PASS ✓
@@ -50,7 +50,7 @@ fn run_attention(
         out: dtype.into(),
     };
 
-    // Use the same strategy as burn-models-cubecl/src/attention.rs
+    // Use the same strategy as sketchpad-cubecl/src/attention.rs
     let strategy = Strategy::Unit(BlueprintStrategy::Inferred(()));
 
     // Use catch_unwind since the bug causes a panic, not an error return

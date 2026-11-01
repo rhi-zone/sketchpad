@@ -1,7 +1,7 @@
 //! LLaMA Model Implementation
 //!
 //! Implements the LLaMA architecture (LLaMA 2/3, Code LLaMA, etc.) using
-//! the shared building blocks from burn-models-core.
+//! the shared building blocks from sketchpad-core.
 //!
 //! # Architecture
 //!

@@ -1,6 +1,6 @@
 //! CUDA-based correctness tests for Conv3d and Pool3d
 //!
-//! Run with: `cargo test -p burn-models-cubecl --features cuda --test correctness_cuda -- --ignored`
+//! Run with: `cargo test -p sketchpad-cubecl --features cuda --test correctness_cuda -- --ignored`
 
 #![cfg(feature = "cuda")]
 

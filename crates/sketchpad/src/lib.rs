@@ -1,4 +1,4 @@
-//! burn-models: Model Inference in Pure Rust
+//! sketchpad: Model Inference in Pure Rust
 //!
 //! A pure Rust implementation of popular AI models using the Burn deep learning framework.
 //!
@@ -27,7 +27,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! burn-models = { version = "0.1", features = ["wgpu"] }
+//! sketchpad = { version = "0.1", features = ["wgpu"] }
 //! ```
 //!
 //! ```ignore

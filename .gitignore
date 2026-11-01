@@ -24,15 +24,6 @@ bun.lockb
 docs/.vitepress/cache/
 docs/.vitepress/dist/
 
-# Moss - ignore generated files but keep config
-.moss/*
-!.moss/config.toml
-!.moss/duplicate-functions-allow
-!.moss/duplicate-types-allow
-!.moss/hotspots-allow
-!.moss/large-files-allow
-!.moss/memory/
-
 # Normalize
 .normalize/*
 !.normalize/config.toml

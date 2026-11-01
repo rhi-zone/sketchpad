@@ -1,7 +1,7 @@
 //! Core Building Blocks for Deep Learning Models
 //!
 //! This crate provides shared components used across image generation,
-//! video generation, and language models in the burn-models ecosystem.
+//! video generation, and language models in the sketchpad ecosystem.
 //!
 //! # Modules
 //!

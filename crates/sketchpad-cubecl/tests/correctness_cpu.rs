@@ -1,6 +1,6 @@
 //! CPU-based correctness tests for Conv3d and Pool3d
 //!
-//! Run with: `cargo test -p burn-models-cubecl --test correctness_cpu`
+//! Run with: `cargo test -p sketchpad-cubecl --test correctness_cpu`
 //!
 //! These tests run on CPU (no GPU required).
 //! Note: burn-cpu only works on Linux.

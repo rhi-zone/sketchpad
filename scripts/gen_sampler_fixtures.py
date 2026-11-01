@@ -8,7 +8,7 @@ Usage:
     pip install torch numpy
     python scripts/gen_sampler_fixtures.py
 
-Outputs JSON fixtures to crates/burn-models-samplers/tests/fixtures/
+Outputs JSON fixtures to crates/sketchpad-samplers/tests/fixtures/
 """
 
 import json
@@ -17,7 +17,7 @@ import numpy as np
 from pathlib import Path
 
 # Output directory
-FIXTURES_DIR = Path(__file__).parent.parent / "crates/burn-models-samplers/tests/fixtures"
+FIXTURES_DIR = Path(__file__).parent.parent / "crates/sketchpad-samplers/tests/fixtures"
 FIXTURES_DIR.mkdir(parents=True, exist_ok=True)
 
 
@@ -266,7 +266,7 @@ def main():
     generate_euler_ancestral_fixtures()
     generate_dpm_sde_fixtures()
 
-    print("\nDone! Run Rust tests with: cargo test -p burn-models-samplers --test sampler_fixtures")
+    print("\nDone! Run Rust tests with: cargo test -p sketchpad-samplers --test sampler_fixtures")
 
 
 if __name__ == "__main__":

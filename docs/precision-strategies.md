@@ -81,7 +81,7 @@ Automatically keeps these in f32:
 - Cross-entropy loss
 - Small matrix multiplications
 
-## Implementation Plan for burn-models
+## Implementation Plan for sketchpad
 
 ### Phase 1: bf16 Support (Low Effort, High Impact)
 - Add `--precision bf16` CLI flag
@@ -130,16 +130,16 @@ Compile only the precision paths you need:
 
 ```bash
 # Default: all precisions (maximum flexibility)
-cargo build -p burn-models-cli --features cuda
+cargo build -p sketchpad-cli --features cuda
 
 # Fast preset: bf16 + flash attention only (minimal binary)
-cargo build -p burn-models-cli --no-default-features --features cuda,preset-fast
+cargo build -p sketchpad-cli --no-default-features --features cuda,preset-fast
 
 # Quality preset: f32 only (no JIT overhead)
-cargo build -p burn-models-cli --no-default-features --features cuda,preset-quality
+cargo build -p sketchpad-cli --no-default-features --features cuda,preset-quality
 
 # Custom: specific precisions
-cargo build -p burn-models-cli --no-default-features --features cuda,precision-f32,precision-bf16,cubecl
+cargo build -p sketchpad-cli --no-default-features --features cuda,precision-f32,precision-bf16,cubecl
 ```
 
 Available precision features:

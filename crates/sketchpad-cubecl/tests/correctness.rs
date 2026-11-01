@@ -8,7 +8,7 @@
 //! These tests require a GPU and the `wgpu` feature:
 //!
 //! ```sh
-//! cargo test -p burn-models-cubecl --features wgpu --test correctness -- --ignored
+//! cargo test -p sketchpad-cubecl --features wgpu --test correctness -- --ignored
 //! ```
 
 #![cfg(feature = "wgpu")]
@@ -25,7 +25,7 @@ use sketchpad_cubecl::{
 // The 4th generic is BoolElement (u32 for wgpu)
 type TestBackend = CubeBackend<WgpuRuntime, f32, i32, u32>;
 
-/// Reference im2col-based 3D convolution (copied from burn-models-core/src/vae3d.rs)
+/// Reference im2col-based 3D convolution (copied from sketchpad-core/src/vae3d.rs)
 /// This is the "known good" implementation we're testing against.
 mod reference {
     use burn::prelude::*;

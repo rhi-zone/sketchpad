@@ -1,10 +1,10 @@
 //! Benchmark UNet blocks: CubeCL vs standard implementations
 //!
 //! Run with:
-//!   cargo bench -p burn-models-cubecl --features cuda --bench unet_blocks
+//!   cargo bench -p sketchpad-cubecl --features cuda --bench unet_blocks
 //!
 //! For WGPU:
-//!   cargo bench -p burn-models-cubecl --features wgpu --bench unet_blocks
+//!   cargo bench -p sketchpad-cubecl --features wgpu --bench unet_blocks
 
 use criterion::{BenchmarkId, Criterion, black_box, criterion_group, criterion_main};
 

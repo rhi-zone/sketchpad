@@ -1,7 +1,7 @@
 //! LLM Inference API
 //!
 //! Provides a unified interface for text generation across all supported LLM models.
-//! This module is the main entry point for using burn-models-llm as a library.
+//! This module is the main entry point for using sketchpad-llm as a library.
 //!
 //! # Example
 //!

@@ -172,16 +172,16 @@ preset-quality = ["precision-f32"]            # f32 only, no JIT overhead
 
 ```bash
 # Default: all precisions, can switch at runtime
-cargo build -p burn-models-cli --features cuda
+cargo build -p sketchpad-cli --features cuda
 
 # Fast preset: only bf16+flash, minimal binary
-cargo build -p burn-models-cli --no-default-features --features cuda,preset-fast
+cargo build -p sketchpad-cli --no-default-features --features cuda,preset-fast
 
 # Quality preset: f32 only, no half-precision code
-cargo build -p burn-models-cli --no-default-features --features cuda,preset-quality
+cargo build -p sketchpad-cli --no-default-features --features cuda,preset-quality
 
 # Custom: just f32 and bf16, no f16
-cargo build -p burn-models-cli --no-default-features --features cuda,precision-f32,precision-bf16,cubecl
+cargo build -p sketchpad-cli --no-default-features --features cuda,precision-f32,precision-bf16,cubecl
 ```
 
 ### Code Conditional Compilation
