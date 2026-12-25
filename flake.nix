@@ -20,8 +20,7 @@
           rust-analyzer
           clippy
           rustfmt
-          # Fast linker for incremental builds
-          mold
+          # clang: for dependencies built with bindgen
           clang
           # JS tooling for docs
           bun
